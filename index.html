@@ -1,0 +1,602 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="rose">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SPARSH SETU — Bridging Communities with Care | Rural Healthcare NGO</title>
+  <meta name="description" content="Sparsh Setu is a dedicated rural healthcare NGO connecting remote villages with medical camps, health awareness, emergency support, and healthcare resources.">
+  <meta name="keywords" content="Rural NGO, Sparsh Setu, Rural Healthcare, Medical Camps, Health Awareness, Healthcare NGO India, Village Medical Camp">
+  <meta name="author" content="Sparsh Setu Foundation">
+
+  <!-- Favicon -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌸</text></svg>">
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;0,700;0,800;1,400&family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
+
+  <!-- Leaflet CSS & JS -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+  <!-- Chart.js CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+  <!-- Application Stylesheets -->
+  <link rel="stylesheet" href="/src/styles/main.css">
+  <link rel="stylesheet" href="/src/styles/components.css">
+</head>
+<body>
+
+  <!-- Toast Notification -->
+  <div id="toast" style="display: none; position: fixed; top: 100px; right: 2rem; z-index: 9999; background-color: var(--color-heading); color: #FFF; padding: 1rem 1.5rem; border-radius: var(--radius-md); box-shadow: var(--shadow-hover); font-size: 0.9rem; font-weight: 500;">
+    <span id="toast-message">Notification</span>
+  </div>
+
+  <!-- Global Modal Lightbox Container -->
+  <div id="global-modal" class="modal-backdrop">
+    <div class="modal-content">
+      <button class="modal-close" onclick="window.closeModal()">&times;</button>
+      <div id="modal-body-content"></div>
+    </div>
+  </div>
+
+  <!-- Sticky Navbar -->
+  <header class="navbar">
+    <div class="container nav-container">
+      <!-- Logo -->
+      <a href="#home" class="brand-logo">
+        <div class="logo-icon-box">
+          <!-- Minimal SVG Logo combining Bridge + Caring Hands + Medical Cross -->
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 2v20M2 12h20"/>
+            <path d="M4 19c4-3 12-3 16 0"/>
+          </svg>
+        </div>
+        <div>
+          <div class="brand-title">SPARSH SETU</div>
+          <div class="brand-sub">Bridging Communities with Care</div>
+        </div>
+      </a>
+
+      <!-- Desktop Nav Links -->
+      <ul class="nav-links">
+        <li><a class="nav-link active" data-target="home">Home</a></li>
+        <li><a class="nav-link" data-target="about">About</a></li>
+        <li><a class="nav-link" data-target="reporting">Health Support</a></li>
+        <li><a class="nav-link" data-target="camps">Medical Camps</a></li>
+        <li><a class="nav-link" data-target="resources">Resources</a></li>
+        <li><a class="nav-link" data-target="map-section">Health Map</a></li>
+        <li><a class="nav-link" data-target="impact">Impact</a></li>
+        <li><a class="nav-link" data-target="gallery">Stories</a></li>
+        <li><a class="nav-link" data-target="volunteer">Volunteer</a></li>
+        <li><a class="nav-link" data-target="admin-section" style="color: var(--color-dusty-rose-dark); font-weight: 600;">🔐 Admin</a></li>
+      </ul>
+
+      <!-- Navbar Actions: Theme Picker & Dark Mode Toggle -->
+      <div style="display: flex; align-items: center; gap: 0.75rem;">
+        <!-- Multi-Theme Dots Container -->
+        <div id="theme-picker-container"></div>
+
+        <!-- Dark Mode Toggle Button -->
+        <button id="theme-toggle-btn" class="btn btn-secondary btn-sm" aria-label="Toggle Dark Mode" style="padding: 0.5rem 0.75rem;" title="Toggle Light/Dark Mode">
+          <span id="theme-icon">🌙</span>
+        </button>
+
+        <button class="btn btn-primary btn-sm" onclick="window.navigateToSection('reporting')">
+          Report a Health Need 💗
+        </button>
+
+        <button id="mobile-menu-toggle" class="mobile-menu-btn">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12h18M3 6h18M3 18h18"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Drawer Menu -->
+    <div id="mobile-drawer" class="mobile-drawer">
+      <a class="mobile-nav-link nav-link" data-target="home">Home</a>
+      <a class="mobile-nav-link nav-link" data-target="about">About Us</a>
+      <a class="mobile-nav-link nav-link" data-target="reporting">Report a Health Need</a>
+      <a class="mobile-nav-link nav-link" data-target="camps">Medical Camps Schedule</a>
+      <a class="mobile-nav-link nav-link" data-target="resources">Health Resources</a>
+      <a class="mobile-nav-link nav-link" data-target="map-section">Rural Health Map</a>
+      <a class="mobile-nav-link nav-link" data-target="impact">Impact Dashboard</a>
+      <a class="mobile-nav-link nav-link" data-target="gallery">Stories & Gallery</a>
+      <a class="mobile-nav-link nav-link" data-target="volunteer">Volunteer With Us</a>
+      <a class="mobile-nav-link nav-link" data-target="donate-section">Support / Donate</a>
+      <a class="mobile-nav-link nav-link" data-target="admin-section">🔐 NGO Admin Panel</a>
+    </div>
+  </header>
+
+  <!-- HOME HERO SECTION -->
+  <section id="home" class="hero-section">
+    <div class="container">
+      <div class="hero-grid">
+        <div class="hero-content">
+          <span class="badge badge-rose" style="margin-bottom: 1.25rem;">RURAL HEALTHCARE INITIATIVE</span>
+          <h1>Healthcare That Reaches Every Village.</h1>
+          <p>Connecting rural communities with healthcare awareness, medical camps and essential support — one community at a time.</p>
+
+          <div class="hero-actions">
+            <button class="btn btn-primary" onclick="window.navigateToSection('reporting')">
+              Report a Health Need 💗
+            </button>
+            <button class="btn btn-secondary" onclick="window.navigateToSection('impact')">
+              Explore Our Impact 📊
+            </button>
+          </div>
+        </div>
+
+        <div class="hero-visual">
+          <div class="hero-image-frame">
+            <img src="https://images.unsplash.com/photo-1576091160399-112ba8d25d1d?auto=format&fit=crop&w=1000&q=80" alt="Rural Healthcare Worker & Community">
+          </div>
+
+          <!-- Floating Stat Card 1 -->
+          <div class="floating-stat-card top-left">
+            <div class="stat-icon">👥</div>
+            <div>
+              <div class="stat-val">1,250+</div>
+              <div class="stat-lbl">People Supported</div>
+            </div>
+          </div>
+
+          <!-- Floating Stat Card 2 -->
+          <div class="floating-stat-card bottom-right">
+            <div class="stat-icon">🏥</div>
+            <div>
+              <div class="stat-val">28</div>
+              <div class="stat-lbl">Health Camps Conducted</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- IMPACT STRIP -->
+  <section class="impact-strip">
+    <div class="container">
+      <div class="section-header" style="margin-bottom: 2rem;">
+        <span class="tagline">MEASURABLE SOCIAL CHANGE</span>
+        <h2 style="font-size: 1.8rem;">Our Impact So Far</h2>
+      </div>
+
+      <div class="impact-grid">
+        <div class="impact-item">
+          <div class="impact-num">1,250+</div>
+          <div class="impact-label">People Supported</div>
+        </div>
+        <div class="impact-item">
+          <div class="impact-num">28</div>
+          <div class="impact-label">Medical Camps</div>
+        </div>
+        <div class="impact-item">
+          <div class="impact-num">15</div>
+          <div class="impact-label">Villages Reached</div>
+        </div>
+        <div class="impact-item">
+          <div class="impact-num">78+</div>
+          <div class="impact-label">Active Volunteers</div>
+        </div>
+        <div class="impact-item">
+          <div class="impact-num">350+</div>
+          <div class="impact-label">Consultations Done</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ABOUT SPARSH SETU -->
+  <section id="about" class="section">
+    <div class="container">
+      <div class="hero-grid" style="align-items: center;">
+        <div class="hero-image-frame" style="height: 420px;">
+          <img src="https://images.unsplash.com/photo-1584515979956-d9f6e5d09982?auto=format&fit=crop&w=1000&q=80" alt="Documentary Healthcare Consultation">
+        </div>
+
+        <div>
+          <span class="tagline" style="display: inline-block; color: var(--color-dusty-rose-dark); font-weight: 600; text-transform: uppercase; font-size: 0.85rem; margin-bottom: 0.5rem;">OUR GUIDING PHILOSOPHY</span>
+          <h2 style="font-size: 2.5rem; margin-bottom: 1.25rem;">Care Begins With Listening.</h2>
+          <p style="color: var(--color-text-muted); font-size: 1.1rem; margin-bottom: 2rem; line-height: 1.7;">
+            Sparsh Setu works hand-in-hand with village leaders, women's self-help groups, and primary health centers to understand rural healthcare challenges deeply. We bridge geographic and awareness gaps by organizing targeted diagnostic camps and connecting patients with essential medical support.
+          </p>
+
+          <div class="grid-3" style="gap: 1rem;">
+            <div class="card" style="padding: 1.25rem; text-align: center;">
+              <div style="font-size: 2rem; margin-bottom: 0.5rem;">🔍</div>
+              <h4 style="margin-bottom: 0.25rem;">Understand</h4>
+              <p style="font-size: 0.82rem; color: var(--color-text-muted);">Identify healthcare needs of communities.</p>
+            </div>
+            <div class="card" style="padding: 1.25rem; text-align: center;">
+              <div style="font-size: 2rem; margin-bottom: 0.5rem;">🌉</div>
+              <h4 style="margin-bottom: 0.25rem;">Connect</h4>
+              <p style="font-size: 0.82rem; color: var(--color-text-muted);">Connect communities with camps & doctors.</p>
+            </div>
+            <div class="card" style="padding: 1.25rem; text-align: center;">
+              <div style="font-size: 2rem; margin-bottom: 0.5rem;">🌱</div>
+              <h4 style="margin-bottom: 0.25rem;">Empower</h4>
+              <p style="font-size: 0.82rem; color: var(--color-text-muted);">Promote awareness & long-term health literacy.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SIGNATURE WORKFLOW SECTION: "Every Community Has a Story" -->
+  <section class="section section-alt">
+    <div class="container">
+      <div class="section-header">
+        <span class="tagline">SIGNATURE MODEL</span>
+        <h2>Every Community Has a Story.</h2>
+        <p>A simple, transparent 3-step pathway from grassroots need identification to sustainable health outcomes.</p>
+      </div>
+
+      <div class="workflow-connector">
+        <div class="workflow-card">
+          <div class="workflow-badge">1</div>
+          <h3 style="font-size: 1.35rem; margin-bottom: 0.5rem;">A Need</h3>
+          <p style="font-size: 0.92rem; color: var(--color-text-muted);">A village identifies a healthcare challenge, such as eye cataract blurriness or maternal anemia, and logs it via our platform.</p>
+        </div>
+
+        <div class="workflow-card">
+          <div class="workflow-badge">2</div>
+          <h3 style="font-size: 1.35rem; margin-bottom: 0.5rem;">A Response</h3>
+          <p style="font-size: 0.92rem; color: var(--color-text-muted);">Sparsh Setu reviews the request, mobilizes volunteer doctors, dispatches diagnostic kits, and schedules a specialized camp.</p>
+        </div>
+
+        <div class="workflow-card">
+          <div class="workflow-badge">3</div>
+          <h3 style="font-size: 1.35rem; margin-bottom: 0.5rem;">An Impact</h3>
+          <p style="font-size: 0.92rem; color: var(--color-text-muted);">Villagers receive free consultations, eyeglasses, medicines, and preventive health literacy for long-term well-being.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- HEALTH NEED REPORTING FORM SECTION -->
+  <section id="reporting" class="section">
+    <div class="container">
+      <div class="section-header">
+        <span class="tagline">GRASSROOTS SUPPORT</span>
+        <h2>What Does Your Community Need?</h2>
+        <p>Tell us about a healthcare need in your village. Your information helps us understand where support is needed most.</p>
+      </div>
+
+      <div class="wizard-container">
+        <!-- Progress Steps -->
+        <div class="wizard-progress">
+          <div id="wizard-progress-bar" class="progress-bar-fill"></div>
+          <div id="step-ind-1" class="step-indicator active">1</div>
+          <div id="step-ind-2" class="step-indicator">2</div>
+          <div id="step-ind-3" class="step-indicator">3</div>
+          <div id="step-ind-4" class="step-indicator">4</div>
+        </div>
+
+        <!-- Wizard Dynamic Content -->
+        <div id="wizard-form-container"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- MEDICAL CAMPS SECTION -->
+  <section id="camps" class="section section-alt">
+    <div class="container">
+      <div class="section-header">
+        <span class="tagline">FREE COMMUNITY CLINICS</span>
+        <h2>Healthcare, Closer to Home.</h2>
+        <p>Browse upcoming free medical diagnostic and specialist camps organized across rural regions.</p>
+      </div>
+
+      <div id="camps-controls"></div>
+      <div id="camps-container"></div>
+    </div>
+  </section>
+
+  <!-- MULTILINGUAL HEALTH RESOURCE CENTER -->
+  <section id="resources" class="section">
+    <div class="container">
+      <div class="section-header">
+        <span class="tagline">PREVENTIVE EDUCATION</span>
+        <h2>Health Resource Center</h2>
+        <p>Empowering rural families with simple, actionable, culturally tailored health guidance in multiple regional languages.</p>
+      </div>
+
+      <div id="resources-lang-bar"></div>
+      <div id="resources-container"></div>
+    </div>
+  </section>
+
+  <!-- RURAL HEALTH MAP SECTION -->
+  <section id="map-section" class="section section-alt">
+    <div class="container">
+      <div class="section-header">
+        <span class="tagline">GIS VILLAGE MONITORING</span>
+        <h2>Rural Health Coverage Map</h2>
+        <p>Interactive spatial map tracking reported health needs, planned camps, and completed medical outreach across rural India.</p>
+      </div>
+
+      <!-- Legend -->
+      <div style="display: flex; gap: 1.5rem; justify-content: center; margin-bottom: 1.5rem; flex-wrap: wrap; font-size: 0.85rem; font-weight: 600;">
+        <span style="display: flex; align-items: center; gap: 0.35rem;"><span style="width: 12px; height: 12px; border-radius: 50%; background-color: #E06D85; display: inline-block;"></span> Pink: Need Reported</span>
+        <span style="display: flex; align-items: center; gap: 0.35rem;"><span style="width: 12px; height: 12px; border-radius: 50%; background-color: #8B5CF6; display: inline-block;"></span> Lavender: Camp Planned</span>
+        <span style="display: flex; align-items: center; gap: 0.35rem;"><span style="width: 12px; height: 12px; border-radius: 50%; background-color: #10B981; display: inline-block;"></span> Green: Support Completed</span>
+        <span style="display: flex; align-items: center; gap: 0.35rem;"><span style="width: 12px; height: 12px; border-radius: 50%; background-color: #EF4444; display: inline-block;"></span> Red: Urgent Assistance Need</span>
+      </div>
+
+      <div id="rural-health-map"></div>
+    </div>
+  </section>
+
+  <!-- PUBLIC IMPACT DASHBOARD (CHART.JS) -->
+  <section id="impact" class="section">
+    <div class="container">
+      <div class="section-header">
+        <span class="tagline">PUBLIC DATA & TRANSPARENCY</span>
+        <h2>Turning Support Into Impact.</h2>
+        <p>Real-time analytics tracking healthcare needs distribution, monthly outreach growth, and medical camp breakdown.</p>
+      </div>
+
+      <div class="grid-2" style="margin-bottom: 2rem;">
+        <div class="card">
+          <h3 style="font-size: 1.2rem; margin-bottom: 1rem; color: var(--color-heading);">Most Reported Health Needs</h3>
+          <div style="height: 280px;"><canvas id="chart-health-needs"></canvas></div>
+        </div>
+
+        <div class="card">
+          <h3 style="font-size: 1.2rem; margin-bottom: 1rem; color: var(--color-heading);">Monthly People Supported Growth</h3>
+          <div style="height: 280px;"><canvas id="chart-monthly-impact"></canvas></div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <h3 style="font-size: 1.2rem; margin-bottom: 1rem; color: var(--color-heading);">Consultations per Village</h3>
+          <div style="height: 260px;"><canvas id="chart-villages-reached"></canvas></div>
+        </div>
+
+        <div class="card">
+          <h3 style="font-size: 1.2rem; margin-bottom: 1rem; color: var(--color-heading);">Medical Camps by Category</h3>
+          <div style="height: 260px;"><canvas id="chart-camps-category"></canvas></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- STORIES & LIGHTBOX GALLERY -->
+  <section id="gallery" class="section section-alt">
+    <div class="container">
+      <div class="section-header">
+        <span class="tagline">REAL STORIES FROM THE GROUND</span>
+        <h2>Community Stories & Gallery</h2>
+        <p>Witness the direct transformation, dedicated medical volunteers, and vibrant village smiles.</p>
+      </div>
+
+      <div id="gallery-tabs"></div>
+      <div id="gallery-container"></div>
+    </div>
+  </section>
+
+  <!-- VOLUNTEER SECTION -->
+  <section id="volunteer" class="section">
+    <div class="container">
+      <div class="hero-grid">
+        <div>
+          <span class="tagline" style="display: inline-block; color: var(--color-dusty-rose-dark); font-weight: 600; text-transform: uppercase; font-size: 0.85rem; margin-bottom: 0.5rem;">JOIN OUR MISSION</span>
+          <h2 style="font-size: 2.75rem; margin-bottom: 1.25rem;">Your Time Can Make a Difference.</h2>
+          <p style="color: var(--color-text-muted); font-size: 1.1rem; margin-bottom: 2rem; line-height: 1.7;">
+            Whether you are a medical doctor, nursing student, healthcare activist, photographer, or passionate youth — your skills can touch hundreds of lives in underserved rural villages.
+          </p>
+
+          <div style="background-color: var(--color-blush-pink); border-radius: var(--radius-md); padding: 1.5rem; font-size: 0.92rem; color: var(--color-dusty-rose-dark); margin-bottom: 2rem;">
+            🌸 <strong>Flexible Commitment:</strong> Participate in weekend health camps, digital awareness drives, or administrative coordination based on your availability.
+          </div>
+        </div>
+
+        <!-- Volunteer Registration Form -->
+        <div class="card">
+          <h3 style="font-size: 1.5rem; margin-bottom: 1.25rem; color: var(--color-heading);">Volunteer Application Form</h3>
+          <form id="volunteer-form">
+            <div class="form-group">
+              <label class="form-label">Full Name *</label>
+              <input type="text" id="vol-name" class="form-input" required placeholder="Enter your full name">
+            </div>
+
+            <div class="grid-2">
+              <div class="form-group">
+                <label class="form-label">Age</label>
+                <input type="number" id="vol-age" class="form-input" required placeholder="e.g. 22">
+              </div>
+              <div class="form-group">
+                <label class="form-label">Phone Number *</label>
+                <input type="tel" id="vol-phone" class="form-input" required placeholder="+91 XXXXX XXXXX">
+              </div>
+            </div>
+
+            <div class="grid-2">
+              <div class="form-group">
+                <label class="form-label">Email ID</label>
+                <input type="email" id="vol-email" class="form-input" required placeholder="name@domain.com">
+              </div>
+              <div class="form-group">
+                <label class="form-label">Location / City</label>
+                <input type="text" id="vol-location" class="form-input" required placeholder="e.g. Satara, Pune">
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Professional Background / Skills</label>
+              <input type="text" id="vol-skills" class="form-input" placeholder="e.g. Medical Student, Nurse, IT, Photographer">
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Areas of Interest</label>
+              <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 0.5rem; font-size: 0.85rem;">
+                <label><input type="checkbox" class="vol-interest-cb" value="Medical Camp Support" checked> Medical Camp Support</label>
+                <label><input type="checkbox" class="vol-interest-cb" value="Community Outreach"> Community Outreach</label>
+                <label><input type="checkbox" class="vol-interest-cb" value="Health Awareness"> Health Awareness</label>
+                <label><input type="checkbox" class="vol-interest-cb" value="Digital Support"> Digital Support</label>
+                <label><input type="checkbox" class="vol-interest-cb" value="Photography"> Photography</label>
+                <label><input type="checkbox" class="vol-interest-cb" value="Event Support"> Event Support</label>
+              </div>
+            </div>
+
+            <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 1rem;">Join Sparsh Setu Team 🌸</button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- DONATION / SUPPORT SECTION -->
+  <section id="donate-section" class="section section-alt">
+    <div class="container">
+      <div class="section-header">
+        <span class="tagline">TRANSPARENT DONATIONS</span>
+        <h2>Support Healthier Communities.</h2>
+        <p>Your support directly funds essential diagnostic kits, prescription glasses, medicines, and free medical camps for rural families.</p>
+      </div>
+
+      <div class="grid-4" style="margin-bottom: 3rem;">
+        <div class="card" style="text-align: center;">
+          <div style="font-size: 2.2rem; margin-bottom: 0.5rem;">📖</div>
+          <h4 style="margin-bottom: 0.35rem;">Healthcare Awareness</h4>
+          <p style="font-size: 0.82rem; color: var(--color-text-muted);">Sponsor health booklets & hygiene kits for 50 village girls.</p>
+          <button class="btn btn-outline btn-sm" style="margin-top: 1rem; width: 100%;" onclick="window.openDonationModal(500)">Support ₹500</button>
+        </div>
+
+        <div class="card" style="text-align: center;">
+          <div style="font-size: 2.2rem; margin-bottom: 0.5rem;">👓</div>
+          <h4 style="margin-bottom: 0.35rem;">Eyeglasses & Screening</h4>
+          <p style="font-size: 0.82rem; color: var(--color-text-muted);">Provide 10 prescription specs to rural elderly patients.</p>
+          <button class="btn btn-primary btn-sm" style="margin-top: 1rem; width: 100%;" onclick="window.openDonationModal(1500)">Support ₹1,500</button>
+        </div>
+
+        <div class="card" style="text-align: center;">
+          <div style="font-size: 2.2rem; margin-bottom: 0.5rem;">🏥</div>
+          <h4 style="margin-bottom: 0.35rem;">Sponsor A Health Camp</h4>
+          <p style="font-size: 0.82rem; color: var(--color-text-muted);">Fund an entire day-long specialist medical camp in a remote village.</p>
+          <button class="btn btn-outline btn-sm" style="margin-top: 1rem; width: 100%;" onclick="window.openDonationModal(5000)">Support ₹5,000</button>
+        </div>
+
+        <div class="card" style="text-align: center;">
+          <div style="font-size: 2.2rem; margin-bottom: 0.5rem;">🩸</div>
+          <h4 style="margin-bottom: 0.35rem;">Essential Medicine Drive</h4>
+          <p style="font-size: 0.82rem; color: var(--color-text-muted);">Provide 1-month hypertension & diabetes medicines to 25 seniors.</p>
+          <button class="btn btn-outline btn-sm" style="margin-top: 1rem; width: 100%;" onclick="window.openDonationModal(2500)">Support ₹2,500</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- NGO ADMIN DASHBOARD SECTION -->
+  <section id="admin-section" class="section">
+    <div class="container">
+      <div class="section-header">
+        <span class="tagline">ADMINISTRATION PORTAL</span>
+        <h2>Sparsh Setu Management Dashboard</h2>
+        <p>Real-time oversight for NGO coordinators to review village health requests, update case status, and publish camp schedules.</p>
+      </div>
+
+      <!-- Admin Top Metrics Bar -->
+      <div class="grid-4" style="margin-bottom: 2.5rem;">
+        <div class="card" style="padding: 1.25rem; text-align: center;">
+          <span style="font-size: 0.8rem; color: var(--color-text-muted); text-transform: uppercase;">Total Requests</span>
+          <div id="admin-stat-requests" style="font-family: var(--font-heading); font-size: 2.2rem; color: var(--color-heading); font-weight: 700;">0</div>
+        </div>
+        <div class="card" style="padding: 1.25rem; text-align: center; border-color: var(--status-urgent);">
+          <span style="font-size: 0.8rem; color: var(--status-urgent); text-transform: uppercase;">Urgent Cases</span>
+          <div id="admin-stat-urgent" style="font-family: var(--font-heading); font-size: 2.2rem; color: var(--status-urgent); font-weight: 700;">0</div>
+        </div>
+        <div class="card" style="padding: 1.25rem; text-align: center;">
+          <span style="font-size: 0.8rem; color: var(--color-text-muted); text-transform: uppercase;">Medical Camps</span>
+          <div id="admin-stat-camps" style="font-family: var(--font-heading); font-size: 2.2rem; color: var(--color-heading); font-weight: 700;">0</div>
+        </div>
+        <div class="card" style="padding: 1.25rem; text-align: center;">
+          <span style="font-size: 0.8rem; color: var(--color-text-muted); text-transform: uppercase;">Registered Volunteers</span>
+          <div id="admin-stat-vols" style="font-family: var(--font-heading); font-size: 2.2rem; color: var(--color-heading); font-weight: 700;">0</div>
+        </div>
+      </div>
+
+      <!-- Table Filters & Actions Bar -->
+      <div style="display: flex; gap: 1rem; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; flex-wrap: wrap;">
+        <div style="display: flex; gap: 1rem; flex-wrap: wrap; flex: 1;">
+          <input type="text" id="admin-search-input" class="form-input" placeholder="🔍 Search Village, Request ID or Need..." style="max-width: 320px;">
+          <select id="admin-urgency-select" class="form-select" style="max-width: 180px;">
+            <option value="All">All Urgency</option>
+            <option value="Normal">Normal</option>
+            <option value="Important">Important</option>
+            <option value="Urgent">Urgent 🚨</option>
+          </select>
+          <select id="admin-status-select" class="form-select" style="max-width: 180px;">
+            <option value="All">All Statuses</option>
+            <option value="Pending">Pending</option>
+            <option value="Under Review">Under Review</option>
+            <option value="Assistance Planned">Assistance Planned</option>
+            <option value="Resolved">Resolved ✓</option>
+          </select>
+        </div>
+
+        <button class="btn btn-primary" onclick="window.openCreateCampModal()">
+          + Publish New Medical Camp
+        </button>
+      </div>
+
+      <!-- Requests Data Table -->
+      <div id="admin-requests-table-container"></div>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer style="background-color: var(--bg-secondary); border-top: 1px solid var(--color-border); padding: 4rem 0 2rem 0; font-size: 0.9rem; color: var(--color-text-muted);">
+    <div class="container">
+      <div class="grid-4" style="margin-bottom: 3rem;">
+        <div>
+          <a href="#home" class="brand-logo" style="margin-bottom: 1rem;">
+            <div class="logo-icon-box" style="width: 36px; height: 36px;">🌸</div>
+            <div class="brand-title" style="font-size: 1.25rem;">SPARSH SETU</div>
+          </a>
+          <p style="font-size: 0.85rem; line-height: 1.6;">Bridging rural communities with care, healthcare awareness, diagnostic medical camps, and grassroots support across India.</p>
+        </div>
+
+        <div>
+          <h4 style="font-size: 1rem; margin-bottom: 1rem; color: var(--color-heading);">Quick Navigation</h4>
+          <ul style="list-style: none; display: flex; flex-direction: column; gap: 0.5rem; font-size: 0.88rem;">
+            <li><a href="#about" class="nav-link">About Sparsh Setu</a></li>
+            <li><a href="#reporting" class="nav-link">Report a Health Need</a></li>
+            <li><a href="#camps" class="nav-link">Medical Camps Schedule</a></li>
+            <li><a href="#resources" class="nav-link">Health Resource Center</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <h4 style="font-size: 1rem; margin-bottom: 1rem; color: var(--color-heading);">Community Cells</h4>
+          <ul style="list-style: none; display: flex; flex-direction: column; gap: 0.5rem; font-size: 0.88rem;">
+            <li><a href="#volunteer" class="nav-link">Volunteer Cell</a></li>
+            <li><a href="#map-section" class="nav-link">GIS Village Coverage</a></li>
+            <li><a href="#gallery" class="nav-link">Stories & Photo Gallery</a></li>
+            <li><a href="#admin-section" class="nav-link">NGO Admin Portal</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <h4 style="font-size: 1rem; margin-bottom: 1rem; color: var(--color-heading);">Contact & Helpline</h4>
+          <p style="font-size: 0.85rem; margin-bottom: 0.5rem;">📍 Sparsh Setu Foundation, Satara & Pune Region, Maharashtra</p>
+          <p style="font-size: 0.85rem; margin-bottom: 0.5rem;">📞 Helpline: +91 98220 12345</p>
+          <p style="font-size: 0.85rem;">✉️ Email: care@sparshsetu.org</p>
+        </div>
+      </div>
+
+      <div style="border-top: 1px solid var(--color-border); padding-top: 1.5rem; text-align: center; font-size: 0.8rem; color: var(--color-text-light);">
+        <p>© 2026 SPARSH SETU Foundation. All Rights Reserved. Designed with care for rural health empowerment.</p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Main JavaScript Bundle -->
+  <script type="module" src="/src/js/main.js"></script>
+</body>
+</html>
